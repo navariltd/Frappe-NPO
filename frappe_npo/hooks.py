@@ -18,11 +18,11 @@ required_apps = ["erpnext"]
 # at one lands on "Page <x> not found". Left out, the desk opens the first entry of the app's dock,
 # which is the same destination as clicking that entry.
 add_to_apps_screen = [
-    {
-        "name": "frappe_npo",
-        "logo": "/assets/frappe_npo/non-profit.png",
-        "title": "Frappe NPO",
-    }
+	{
+		"name": "frappe_npo",
+		"logo": "/assets/frappe_npo/non-profit.png",
+		"title": "Frappe NPO",
+	}
 ]
 
 # Modules whose navigation is carried by another module of this app.
@@ -37,10 +37,14 @@ code_only_modules = {"Non Profit": ["Frappe NPO"]}
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/frappe_npo/css/frappe_npo.css"
-app_include_js = "/assets/frappe_npo/js/frappe_npo.js"
+app_include_js = [
+	"/assets/frappe_npo/js/frappe_npo.js",
+	"/assets/frappe_npo/js/branding_fallback.js",
+]
+boot_session = "frappe_npo.branding.apply_branding_to_boot"
 
 website_route_rules = [
-    {"from_route": "/c/<path:app_path>", "to_route": "c"},
+	{"from_route": "/c/<path:app_path>", "to_route": "c"},
 ]
 # include js, css files in header of web template
 # web_include_css = "/assets/frappe_npo/css/frappe_npo.css"
@@ -58,16 +62,16 @@ website_route_rules = [
 
 # include js in doctype views
 doctype_js = {
-    "Company": "overrides/company.js",
-    "Payment Entry": "overrides/payment_entry.js",
-    "Project": "overrides/project.js",
-    "Sales Invoice": "overrides/sales_invoice.js",
-    "Sales Order": "overrides/sales_order.js",
-    "Sales Person": "overrides/sales_person.js",
-    "Stock Entry": "overrides/stock_entry.js",
+	"Company": "overrides/company.js",
+	"Payment Entry": "overrides/payment_entry.js",
+	"Project": "overrides/project.js",
+	"Sales Invoice": "overrides/sales_invoice.js",
+	"Sales Order": "overrides/sales_order.js",
+	"Sales Person": "overrides/sales_person.js",
+	"Stock Entry": "overrides/stock_entry.js",
 }
 doctype_list_js = {
-    "Payment Entry": "overrides/payment_entry_list.js",
+	"Payment Entry": "overrides/payment_entry_list.js",
 }
 
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -161,25 +165,25 @@ after_migrate = "frappe_npo.install.after_migrate"
 # Hook on document methods and events
 
 doc_events = {
-    "User": {
-        "after_insert": "frappe_npo.beneficiaries.doctype.beneficiary_user_profile.beneficiary_user_profile.create_user_profile",
-        "on_trash": [
-            "frappe_npo.beneficiaries.doctype.beneficiary_user_profile.beneficiary_user_profile.delete_user_profile",
-        ],
-    },
-    "ToDo": {
-        "before_save": "frappe_npo.controllers.case.before_save",
-    },
-    "Payment Entry": {"after_save": "frappe_npo.overrides.payment_entry.after_save"},
+	"User": {
+		"after_insert": "frappe_npo.beneficiaries.doctype.beneficiary_user_profile.beneficiary_user_profile.create_user_profile",
+		"on_trash": [
+			"frappe_npo.beneficiaries.doctype.beneficiary_user_profile.beneficiary_user_profile.delete_user_profile",
+		],
+	},
+	"ToDo": {
+		"before_save": "frappe_npo.controllers.case.before_save",
+	},
+	"Payment Entry": {"after_save": "frappe_npo.overrides.payment_entry.after_save"},
 }
 
 # Scheduled Tasks
 # ---------------
 
 scheduler_events = {
-    "daily": [
-        "frappe_npo.non_profit.doctype.membership.membership.set_expired_status",
-    ],
+	"daily": [
+		"frappe_npo.non_profit.doctype.membership.membership.set_expired_status",
+	],
 }
 
 # Testing
@@ -191,7 +195,7 @@ before_tests = "frappe_npo.non_profit.utils.before_tests"
 # ------------------------------
 
 extend_doctype_class = {
-    "Payment Entry": "frappe_npo.non_profit.custom_doctype.payment_entry.NonProfitPaymentEntry",
+	"Payment Entry": "frappe_npo.non_profit.custom_doctype.payment_entry.NonProfitPaymentEntry",
 }
 
 # Overriding Methods
@@ -272,80 +276,80 @@ extend_doctype_class = {
 
 
 global_search_doctypes = {
-    "Non Profit": [
-        {"doctype": "Certified Consultant", "index": 1},
-        {"doctype": "Certification Application", "index": 2},
-        {"doctype": "Volunteer", "index": 3},
-        {"doctype": "Membership", "index": 4},
-        {"doctype": "Member", "index": 5},
-        {"doctype": "Donor", "index": 6},
-        {"doctype": "Chapter", "index": 7},
-        {"doctype": "Grant Application", "index": 8},
-        {"doctype": "Volunteer Type", "index": 9},
-        {"doctype": "Donor Type", "index": 10},
-        {"doctype": "Membership Type", "index": 11},
-    ]
+	"Non Profit": [
+		{"doctype": "Certified Consultant", "index": 1},
+		{"doctype": "Certification Application", "index": 2},
+		{"doctype": "Volunteer", "index": 3},
+		{"doctype": "Membership", "index": 4},
+		{"doctype": "Member", "index": 5},
+		{"doctype": "Donor", "index": 6},
+		{"doctype": "Chapter", "index": 7},
+		{"doctype": "Grant Application", "index": 8},
+		{"doctype": "Volunteer Type", "index": 9},
+		{"doctype": "Donor Type", "index": 10},
+		{"doctype": "Membership Type", "index": 11},
+	]
 }
 
 standard_portal_menu_items = [
-    {
-        "title": _("Certification"),
-        "route": "/certification",
-        "reference_doctype": "Certification Application",
-        "role": "Non Profit Portal User",
-    },
+	{
+		"title": _("Certification"),
+		"route": "/certification",
+		"reference_doctype": "Certification Application",
+		"role": "Non Profit Portal User",
+	},
 ]
 
 fixtures = [
-    {
-        "doctype": "Property Setter",
-        "filters": [
-            ["is_system_generated", "=", 0],
-            ["module", "=", "Non Profit"],
-        ],
-    },
-    "Custom HTML Block",
-    "Case Type",
-    "State",
-    "Payment Type",
-    {"dt": "Client Script", "filters": {"name": "Action: Create User Profile"}},
-    {
-        "dt": "Role",
-        "filters": {
-            "role_name": (
-                "in",
-                [
-                    "Social Worker",
-                    "Shelter Team Member",
-                    "Healthcare Team Member",
-                    "Food Team Member",
-                    "SMT(NGO)-Field Co-ordinator",
-                    "Medical Co-ordinator",
-                    "Program Manager",
-                    "Partner SMT",
-                    "Data MIS/Documentation (Admin)",
-                ],
-            )
-        },
-    },
-    {
-        "doctype": "Custom Field",
-        "filters": [
-            [
-                "dt",
-                "in",
-                ("Project", "Stock Entry", "Budget", "Task", "Case"),
-            ],
-            ["is_system_generated", "=", 0],
-            ["module", "=", "Beneficiaries"],
-        ],
-    },
+	{
+		"doctype": "Property Setter",
+		"filters": [
+			["is_system_generated", "=", 0],
+			["module", "=", "Non Profit"],
+		],
+	},
+	"Custom HTML Block",
+	"Case Type",
+	"State",
+	"Payment Type",
+	{"dt": "Client Script", "filters": {"name": "Action: Create User Profile"}},
+	{
+		"dt": "Role",
+		"filters": {
+			"role_name": (
+				"in",
+				[
+					"Social Worker",
+					"Shelter Team Member",
+					"Healthcare Team Member",
+					"Food Team Member",
+					"SMT(NGO)-Field Co-ordinator",
+					"Medical Co-ordinator",
+					"Program Manager",
+					"Partner SMT",
+					"Data MIS/Documentation (Admin)",
+				],
+			)
+		},
+	},
+	{
+		"doctype": "Custom Field",
+		"filters": [
+			[
+				"dt",
+				"in",
+				("Project", "Stock Entry", "Budget", "Task", "Case"),
+			],
+			["is_system_generated", "=", 0],
+			["module", "=", "Beneficiaries"],
+		],
+	},
 ]
 
 accounting_dimension_doctypes = [
-    "Beneficiary",
-    "Donor",
-    "Donation Allocation",
-    "Donation Allocation Item",
-    "Disbursement Order",
+	"Beneficiary",
+	"Donor",
+	"Donation Allocation",
+	"Donation Allocation Item",
+	"Disbursement Order",
 ]
