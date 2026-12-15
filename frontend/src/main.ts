@@ -24,7 +24,10 @@ import "@ionic/vue/css/core.css"
 import "./theme/variables.css"
 
 import "./main.css"
+import { applyDocumentBranding, getAppBranding } from "./lib/branding"
 import { userResource } from "./data/user"
+
+applyDocumentBranding(getAppBranding())
 import {
 	dayjsInjectionKey,
 	sessionInjectionKey,

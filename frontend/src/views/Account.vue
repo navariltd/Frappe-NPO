@@ -37,7 +37,7 @@
 				<footer
 					class="flex flex-col items-center justify-center p-4 text-center text-sm text-gray-500"
 				>
-					<span>Beneficiaries</span>
+					<span>{{ branding.title }}</span>
 					<span>v{{ appVersion.data }}</span>
 				</footer>
 			</div>
@@ -54,6 +54,9 @@ import { sessionInjectionKey, userResourceInjectionKey } from "@/typing/Injectio
 
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from "@ionic/vue"
 
+import { getAppBranding } from "@/lib/branding"
+
+const branding = getAppBranding()
 const session = inject(sessionInjectionKey)
 const user = inject(userResourceInjectionKey)
 
