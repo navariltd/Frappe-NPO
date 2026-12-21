@@ -50,24 +50,6 @@ frappe.ui.form.on("Payment Entry", {
 												filters: [["name", "in", donationOptions]],
 											}),
 										},
-										{
-											label: "Allocate to Budget",
-											fieldname: "allocate_to_budget",
-											fieldtype: "Check",
-											default: 0,
-										},
-										{
-											label: "Budget",
-											fieldname: "budget",
-											fieldtype: "Link",
-											options: "Budget",
-											depends_on: "eval:doc.allocate_to_budget == 1",
-											mandatory_depends_on:
-												"eval:doc.allocate_to_budget == 1",
-											get_query: () => ({
-												query: "frappe_npo.beneficiaries.doctype.donation_allocation.donation_allocation.get_available_budgets",
-											}),
-										},
 									],
 									primary_action_label: "Allocate",
 									primary_action: function (values) {
@@ -76,16 +58,6 @@ frappe.ui.form.on("Payment Entry", {
 											total_amount:
 												donationMap[values.donation]?.remaining_amount,
 										};
-
-										const temp_data = {
-											budget: values.budget,
-											payment_entry: frm.doc.name,
-										};
-
-										localStorage.setItem(
-											"donation_allocation_temp",
-											JSON.stringify(temp_data)
-										);
 
 										frappe.new_doc("Donation Allocation");
 										dialog.hide();
