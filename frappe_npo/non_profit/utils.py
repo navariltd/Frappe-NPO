@@ -1,7 +1,5 @@
 import frappe
 
-from ..setup import setup_non_profit
-
 
 def get_company():
 	company = frappe.defaults.get_defaults().company
@@ -15,27 +13,12 @@ def get_company():
 
 
 def before_tests():
-	# complete setup if missing
-	from frappe.desk.page.setup_wizard.setup_wizard import setup_complete
+	"""Use the company from ERPNext's test data instead of running the setup wizard."""
+	# Importing erpnext.tests.utils runs BootStrapTestData, which creates _Test Company.
+	import erpnext.tests.utils
 
-	if not frappe.get_list("Company"):
-		setup_complete(
-			{
-				"currency": "INR",
-				"full_name": "Test User",
-				"company_name": "Frappe Care LLC",
-				"timezone": "America/New_York",
-				"company_abbr": "FCL",
-				"industry": "Healthcare",
-				"country": "United States",
-				"fy_start_date": "2021-01-01",
-				"fy_end_date": "2021-12-31",
-				"language": "english",
-				"company_tagline": "Testing",
-				"email": "test@erpnext.com",
-				"password": "test",
-				"chart_of_accounts": "Standard",
-				"domains": ["Non Profit"],
-			}
-		)
-		setup_non_profit()
+	company = "_Test Company"
+	frappe.db.set_single_value("Global Defaults", "default_company", company)
+	frappe.db.set_default("company", company)
+	frappe.db.set_single_value("Frappe NPO Settings", {"company": company, "donation_company": company})
+	frappe.db.commit()  # nosemgrep: frappe-manual-commit
