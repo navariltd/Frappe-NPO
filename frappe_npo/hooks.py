@@ -112,9 +112,17 @@ app_include_icons = ["/assets/frappe_npo/icons/frappe_npo-icons.svg"]
 # Installation
 # ------------
 
-# before_install = "frappe_npo.install.before_install"
-after_install = "frappe_npo.install.after_install"
-after_migrate = "frappe_npo.install.after_migrate"
+# Sites coming from non_profit + changemakers: take over their modules, settings and
+# Designation before this app's doctypes sync (see legacy_migration.py).
+before_install = "frappe_npo.legacy_migration.before_install"
+after_install = [
+	"frappe_npo.install.after_install",
+	"frappe_npo.legacy_migration.after_install",
+]
+after_migrate = [
+	"frappe_npo.install.after_migrate",
+	"frappe_npo.legacy_migration.after_migrate",
+]
 
 # Uninstallation
 # ------------

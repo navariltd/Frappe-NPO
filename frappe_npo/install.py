@@ -21,7 +21,13 @@ def after_install():
 	except Exception:
 		frappe.errprint("Beneficiary Status Creation Failed")
 
-	# Import indian district list
+	# Import indian district list. `statedistrict_imported` is copied from Changemakers Settings
+	# and is not a field of Frappe NPO Settings.
+	if frappe.db.sql(
+		"select 1 from `tabSingles` where doctype = 'Frappe NPO Settings'"
+		" and field = 'statedistrict_imported' and value = '1'"
+	):
+		return
 	try:
 		scrap_and_import_india_district_list()
 		frappe.db.set_single_value("Frappe NPO Settings", "statedistrict_imported", 1)
