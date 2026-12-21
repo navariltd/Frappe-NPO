@@ -21,11 +21,11 @@ def before_tests():
 	if not frappe.get_list("Company"):
 		setup_complete(
 			{
-				"currency": "USD",
+				"currency": "INR",
 				"full_name": "Test User",
 				"company_name": "Frappe Care LLC",
 				"timezone": "America/New_York",
-				"company_abbr": "WP",
+				"company_abbr": "FCL",
 				"industry": "Healthcare",
 				"country": "United States",
 				"fy_start_date": "2021-01-01",
