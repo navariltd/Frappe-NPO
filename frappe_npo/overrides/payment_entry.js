@@ -14,7 +14,7 @@ frappe.ui.form.on("Payment Entry", {
 			);
 
 			if (has_donation) {
-				frm.add_custom_button("Allocate Donation", () => {
+				frm.add_custom_button(__("Allocate Donation"), () => {
 					frappe.call({
 						method: "frappe_npo.beneficiaries.doctype.donation_allocation.donation_allocation.get_available_donations_for_payment_entry",
 						args: {
@@ -26,7 +26,9 @@ frappe.ui.form.on("Payment Entry", {
 
 								if (donations.length === 0) {
 									frappe.msgprint(
-										"No unallocated donations found for this Payment Entry."
+										__(
+											"No unallocated donations found for this Payment Entry."
+										)
 									);
 									return;
 								}
@@ -95,7 +97,7 @@ frappe.ui.form.on("Payment Entry", {
 
 function add_payment_verification_button(frm) {
 	frm.add_custom_button(
-		"Verification Requests",
+		__("Verification Requests"),
 		() => {
 			frappe.call({
 				method: "frappe_npo.overrides.payment_entry.make_payment_verification_requests",

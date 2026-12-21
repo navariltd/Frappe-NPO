@@ -51,7 +51,7 @@ class DonationAllocation(Document):
 
 
 @frappe.whitelist()
-def get_total_allocated_amount(donation_name, exclude_allocation=None):
+def get_total_allocated_amount(donation_name: str, exclude_allocation: str | None = None):
 	"""
 	Returns the total amount already allocated (submitted) for a given Donation.
 	Optionally exclude a specific Donation Allocation document (e.g., current draft).
@@ -68,7 +68,7 @@ def get_total_allocated_amount(donation_name, exclude_allocation=None):
 
 
 @frappe.whitelist()
-def get_available_donations_for_payment_entry(payment_entry_name):
+def get_available_donations_for_payment_entry(payment_entry_name: str):
 	"""
 	Fetches Donation names and available amounts from a Payment Entry's references.
 	"""

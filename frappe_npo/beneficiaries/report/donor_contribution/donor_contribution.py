@@ -5,6 +5,7 @@
 from collections import defaultdict
 
 import frappe
+from frappe import _
 from frappe.utils import flt
 
 RECIPIENT_FILTERS = {
@@ -59,21 +60,27 @@ class DonationDistributionReport:
 		columns = [
 			# Link to the 'Donation' DocType, with specific width.
 			{
-				"label": "Donation",
+				"label": _("Donation"),
 				"fieldname": "donation",
 				"fieldtype": "Link",
 				"options": "Donation",
 				"width": 230,
 			},
 			# Link to the 'Donor' DocType, with specific width.
-			{"label": "Donor", "fieldname": "donor", "fieldtype": "Link", "options": "Donor", "width": 150},
+			{
+				"label": _("Donor"),
+				"fieldname": "donor",
+				"fieldtype": "Link",
+				"options": "Donor",
+				"width": 150,
+			},
 		]
 
 		# Conditionally add 'Pledged Amount' column if the filter 'show_total_pledged' is true.
 		if self.filters.get("show_total_pledged"):
 			columns.append(
 				{
-					"label": "Pledged Amount",
+					"label": _("Pledged Amount"),
 					"fieldname": "pledged_amount",
 					"fieldtype": "Currency",
 					"width": 150,
@@ -84,7 +91,7 @@ class DonationDistributionReport:
 		if self.filters.get("show_total_paid"):
 			columns.append(
 				{
-					"label": "Total Paid Amount",
+					"label": _("Total Paid Amount"),
 					"fieldname": "total_amount_paid",
 					"fieldtype": "Currency",
 					"width": 150,
@@ -95,7 +102,7 @@ class DonationDistributionReport:
 		if self.filters.get("show_total_distributed"):
 			columns.append(
 				{
-					"label": "Total Distributed Amount",
+					"label": _("Total Distributed Amount"),
 					"fieldname": "amount_distributed",
 					"fieldtype": "Currency",
 					"width": 170,
@@ -106,25 +113,25 @@ class DonationDistributionReport:
 		columns += [
 			# Link to the 'Donation Allocation' DocType.
 			{
-				"label": "Distribution",
+				"label": _("Distribution"),
 				"fieldname": "distribution",
 				"fieldtype": "Link",
 				"options": "Donation Allocation",
 				"width": 150,
 			},
 			# Date field for distribution date.
-			{"label": "Date", "fieldname": "distribution_date", "fieldtype": "Date", "width": 150},
+			{"label": _("Date"), "fieldname": "distribution_date", "fieldtype": "Date", "width": 150},
 			# Currency field for total amount.
-			{"label": "Total Amount", "fieldname": "total_amount", "fieldtype": "Currency", "width": 150},
+			{"label": _("Total Amount"), "fieldname": "total_amount", "fieldtype": "Currency", "width": 150},
 			# Currency field for allocated amount.
-			{"label": "Amount", "fieldname": "amount", "fieldtype": "Currency", "width": 150},
+			{"label": _("Amount"), "fieldname": "amount", "fieldtype": "Currency", "width": 150},
 			# Percentage field for allocation percentage.
-			{"label": "Percentage", "fieldname": "percentage", "fieldtype": "Percent", "width": 150},
+			{"label": _("Percentage"), "fieldname": "percentage", "fieldtype": "Percent", "width": 150},
 			# Data field for recipient type.
-			{"label": "Recipient Type", "fieldname": "recipient_type", "fieldtype": "Data", "width": 150},
+			{"label": _("Recipient Type"), "fieldname": "recipient_type", "fieldtype": "Data", "width": 150},
 			# Dynamic Link field where options depend on 'recipient_type'.
 			{
-				"label": "Recipient",
+				"label": _("Recipient"),
 				"fieldname": "recipient",
 				"fieldtype": "Dynamic Link",
 				"options": "recipient_type",
@@ -132,14 +139,14 @@ class DonationDistributionReport:
 			},
 			# Link to the 'Project' DocType.
 			{
-				"label": "Project",
+				"label": _("Project"),
 				"fieldname": "project",
 				"fieldtype": "Link",
 				"options": "Project",
 				"width": 150,
 			},
 			# Text field for remarks.
-			{"label": "Remarks", "fieldname": "remarks", "fieldtype": "Text", "width": 200},
+			{"label": _("Remarks"), "fieldname": "remarks", "fieldtype": "Text", "width": 200},
 		]
 
 		return columns
@@ -405,9 +412,9 @@ class DonationDistributionReport:
 			"data": {
 				"labels": [d[0] for d in sorted_data],  # Donation names as labels.
 				"datasets": [
-					{"name": "Pledged Amount", "values": [d[1]["pledged"] for d in sorted_data]},
-					{"name": "Paid Amount", "values": [d[1]["paid"] for d in sorted_data]},
-					{"name": "Distributed Amount", "values": [d[1]["distributed"] for d in sorted_data]},
+					{"name": _("Pledged Amount"), "values": [d[1]["pledged"] for d in sorted_data]},
+					{"name": _("Paid Amount"), "values": [d[1]["paid"] for d in sorted_data]},
+					{"name": _("Distributed Amount"), "values": [d[1]["distributed"] for d in sorted_data]},
 				],
 			},
 			"type": "bar",  # Type of chart (bar chart).
@@ -432,14 +439,19 @@ class DonationDistributionReport:
 		# Format the summary data for display in the report header.
 		self.report_summary = [
 			{
-				"label": "Total Pledged Amount",
+				"label": _("Total Pledged Amount"),
 				"value": total_pledged,
 				"datatype": "Currency",
 				"indicator": "blue",  # Visual indicator color.
 			},
-			{"label": "Total Paid Amount", "value": total_paid, "datatype": "Currency", "indicator": "green"},
 			{
-				"label": "Total Distributed Amount",
+				"label": _("Total Paid Amount"),
+				"value": total_paid,
+				"datatype": "Currency",
+				"indicator": "green",
+			},
+			{
+				"label": _("Total Distributed Amount"),
 				"value": total_distributed,
 				"datatype": "Currency",
 				"indicator": "orange",

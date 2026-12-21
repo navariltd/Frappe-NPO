@@ -4,6 +4,7 @@
 from collections import defaultdict
 
 import frappe
+from frappe import _
 from frappe.utils import flt
 
 RECIPIENT_FILTERS = {
@@ -38,19 +39,25 @@ class DonationDistributionReport:
 	def get_columns(self):
 		columns = [
 			{
-				"label": "Donation",
+				"label": _("Donation"),
 				"fieldname": "donation",
 				"fieldtype": "Link",
 				"options": "Donation",
 				"width": 230,
 			},
-			{"label": "Donor", "fieldname": "donor", "fieldtype": "Link", "options": "Donor", "width": 150},
+			{
+				"label": _("Donor"),
+				"fieldname": "donor",
+				"fieldtype": "Link",
+				"options": "Donor",
+				"width": 150,
+			},
 		]
 
 		if self.filters.get("show_total_pledged"):
 			columns.append(
 				{
-					"label": "Pledged Amount",
+					"label": _("Pledged Amount"),
 					"fieldname": "pledged_amount",
 					"fieldtype": "Currency",
 					"width": 150,
@@ -60,7 +67,7 @@ class DonationDistributionReport:
 		if self.filters.get("show_total_paid"):
 			columns.append(
 				{
-					"label": "Total Paid Amount",
+					"label": _("Total Paid Amount"),
 					"fieldname": "total_amount_paid",
 					"fieldtype": "Currency",
 					"width": 150,
@@ -70,7 +77,7 @@ class DonationDistributionReport:
 		if self.filters.get("show_total_distributed"):
 			columns.append(
 				{
-					"label": "Total Distributed Amount",
+					"label": _("Total Distributed Amount"),
 					"fieldname": "amount_distributed",
 					"fieldtype": "Currency",
 					"width": 170,
@@ -79,32 +86,32 @@ class DonationDistributionReport:
 
 		columns += [
 			{
-				"label": "Distribution",
+				"label": _("Distribution"),
 				"fieldname": "distribution",
 				"fieldtype": "Link",
 				"options": "Donation Allocation",
 				"width": 150,
 			},
-			{"label": "Date", "fieldname": "distribution_date", "fieldtype": "Date", "width": 150},
-			{"label": "Total Amount", "fieldname": "total_amount", "fieldtype": "Currency", "width": 150},
-			{"label": "Amount", "fieldname": "amount", "fieldtype": "Currency", "width": 150},
-			{"label": "Percentage", "fieldname": "percentage", "fieldtype": "Percent", "width": 150},
-			{"label": "Recipient Type", "fieldname": "recipient_type", "fieldtype": "Data", "width": 150},
+			{"label": _("Date"), "fieldname": "distribution_date", "fieldtype": "Date", "width": 150},
+			{"label": _("Total Amount"), "fieldname": "total_amount", "fieldtype": "Currency", "width": 150},
+			{"label": _("Amount"), "fieldname": "amount", "fieldtype": "Currency", "width": 150},
+			{"label": _("Percentage"), "fieldname": "percentage", "fieldtype": "Percent", "width": 150},
+			{"label": _("Recipient Type"), "fieldname": "recipient_type", "fieldtype": "Data", "width": 150},
 			{
-				"label": "Recipient",
+				"label": _("Recipient"),
 				"fieldname": "recipient",
 				"fieldtype": "Dynamic Link",
 				"options": "recipient_type",
 				"width": 150,
 			},
 			{
-				"label": "Project",
+				"label": _("Project"),
 				"fieldname": "project",
 				"fieldtype": "Link",
 				"options": "Project",
 				"width": 150,
 			},
-			{"label": "Remarks", "fieldname": "remarks", "fieldtype": "Text", "width": 200},
+			{"label": _("Remarks"), "fieldname": "remarks", "fieldtype": "Text", "width": 200},
 		]
 
 		return columns
@@ -350,9 +357,9 @@ class DonationDistributionReport:
 			"data": {
 				"labels": [d[0] for d in sorted_data],
 				"datasets": [
-					{"name": "Pledged Amount", "values": [d[1]["pledged"] for d in sorted_data]},
-					{"name": "Paid Amount", "values": [d[1]["paid"] for d in sorted_data]},
-					{"name": "Distributed Amount", "values": [d[1]["distributed"] for d in sorted_data]},
+					{"name": _("Pledged Amount"), "values": [d[1]["pledged"] for d in sorted_data]},
+					{"name": _("Paid Amount"), "values": [d[1]["paid"] for d in sorted_data]},
+					{"name": _("Distributed Amount"), "values": [d[1]["distributed"] for d in sorted_data]},
 				],
 			},
 			"type": "bar",
@@ -373,14 +380,19 @@ class DonationDistributionReport:
 
 		self.report_summary = [
 			{
-				"label": "Total Pledged Amount",
+				"label": _("Total Pledged Amount"),
 				"value": total_pledged,
 				"datatype": "Currency",
 				"indicator": "blue",
 			},
-			{"label": "Total Paid Amount", "value": total_paid, "datatype": "Currency", "indicator": "green"},
 			{
-				"label": "Total Distributed Amount",
+				"label": _("Total Paid Amount"),
+				"value": total_paid,
+				"datatype": "Currency",
+				"indicator": "green",
+			},
+			{
+				"label": _("Total Distributed Amount"),
 				"value": total_distributed,
 				"datatype": "Currency",
 				"indicator": "orange",
