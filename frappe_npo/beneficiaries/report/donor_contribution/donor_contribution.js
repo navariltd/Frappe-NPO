@@ -7,10 +7,7 @@ frappe.query_reports["Donor Contribution"] = {
 			fieldname: "from_date",
 			label: __("From Date"),
 			fieldtype: "Date",
-			default: frappe.datetime.add_months(
-				frappe.datetime.get_today(),
-				-1
-			),
+			default: frappe.datetime.add_months(frappe.datetime.get_today(), -1),
 			reqd: 1,
 		},
 		{
@@ -36,14 +33,7 @@ frappe.query_reports["Donor Contribution"] = {
 			fieldname: "recipient_type",
 			label: __("Recipient Type"),
 			fieldtype: "Select",
-			options: [
-				"",
-				"Learning Centre",
-				"Student",
-				"Beneficiary",
-				"Budget",
-				"Employee",
-			],
+			options: ["", "Learning Centre", "Student", "Beneficiary", "Budget", "Employee"],
 			default: "",
 		},
 		{
@@ -123,10 +113,7 @@ frappe.query_reports["Donor Contribution"] = {
 		value = default_formatter(value, row, column, data);
 
 		if (column.fieldname === "percentage") {
-			const percent = Math.min(
-				Math.max(data[column.fieldname] || 0, 0),
-				100
-			);
+			const percent = Math.min(Math.max(data[column.fieldname] || 0, 0), 100);
 			const color = "#2ecc71";
 			const textInside = percent > 40;
 			const percentStr = percent.toFixed(2);
@@ -160,12 +147,7 @@ frappe.query_reports["Donor Contribution"] = {
 			}</a>`;
 		}
 
-		if (
-			column.fieldname === "recipient" &&
-			data &&
-			data.recipient &&
-			data.recipient_type
-		) {
+		if (column.fieldname === "recipient" && data && data.recipient && data.recipient_type) {
 			const doctype_name = data.recipient_type.replace(/\s/g, "-");
 			return `<a href="/app/${doctype_name}/${data.recipient}" target="_blank">${value}</a>`;
 		}

@@ -28,7 +28,7 @@ frappe.ui.form.on("Donation Allocation", {
 			flt(frm.doc.total_amount) > flt(frm.doc.donation_unallocated_amount)
 		) {
 			frappe.msgprint(
-				__("Total Allocation Amount cannot be greater than the Unallocated Balance."),
+				__("Total Allocation Amount cannot be greater than the Unallocated Balance.")
 			);
 			frm.set_value("total_amount", "");
 		}
@@ -105,10 +105,10 @@ function add_get_items_from_budget_button(frm) {
 					allocate_items_from_budget(frm, values.budget, frm.doc.payment_entry);
 				},
 				"Select Budget",
-				"Allocate",
+				"Allocate"
 			);
 		},
-		__("Get items from"),
+		__("Get items from")
 	);
 }
 

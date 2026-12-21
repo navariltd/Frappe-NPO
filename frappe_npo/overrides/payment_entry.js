@@ -10,7 +10,7 @@ frappe.ui.form.on("Payment Entry", {
 
 		if (frm.doc.docstatus === 1 && frm.doc.references) {
 			const has_donation = frm.doc.references.some(
-				(ref) => ref.reference_doctype === "Donation",
+				(ref) => ref.reference_doctype === "Donation"
 			);
 
 			if (has_donation) {
@@ -26,7 +26,7 @@ frappe.ui.form.on("Payment Entry", {
 
 								if (donations.length === 0) {
 									frappe.msgprint(
-										"No unallocated donations found for this Payment Entry.",
+										"No unallocated donations found for this Payment Entry."
 									);
 									return;
 								}
@@ -84,7 +84,7 @@ frappe.ui.form.on("Payment Entry", {
 
 										localStorage.setItem(
 											"donation_allocation_temp",
-											JSON.stringify(temp_data),
+											JSON.stringify(temp_data)
 										);
 
 										frappe.new_doc("Donation Allocation");
@@ -142,7 +142,7 @@ function add_payment_verification_button(frm) {
 				},
 			});
 		},
-		"Create",
+		"Create"
 	);
 }
 
