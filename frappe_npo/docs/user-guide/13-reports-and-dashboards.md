@@ -8,7 +8,6 @@
 | **Donation Payments**          | Which payments make up that total — reconcile with the bank.         |
 | **Donor Contribution**         | Where a donor's money went, by recipient and project.                |
 | **Donation Allocation**        | What is allocated and what is still sitting unallocated.             |
-| **Donation Budget Allocation** | How much of each budget came from donations.                         |
 | **Expiring Memberships**       | Whose membership ends in a chosen month — the renewal list.          |
 | **Beneficiary**                | Who we serve, cut by programme, donor, type, status, area and dates. |
 | **My Cases**                   | A worker's own worklist, by status.                                  |

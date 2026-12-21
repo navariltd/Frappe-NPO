@@ -10,11 +10,11 @@ frappe.ui.form.on("Payment Entry", {
 
 		if (frm.doc.docstatus === 1 && frm.doc.references) {
 			const has_donation = frm.doc.references.some(
-				(ref) => ref.reference_doctype === "Donation",
+				(ref) => ref.reference_doctype === "Donation"
 			);
 
 			if (has_donation) {
-				frm.add_custom_button("Allocate Donation", () => {
+				frm.add_custom_button(__("Allocate Donation"), () => {
 					frappe.call({
 						method: "frappe_npo.beneficiaries.doctype.donation_allocation.donation_allocation.get_available_donations_for_payment_entry",
 						args: {
@@ -26,7 +26,9 @@ frappe.ui.form.on("Payment Entry", {
 
 								if (donations.length === 0) {
 									frappe.msgprint(
-										"No unallocated donations found for this Payment Entry.",
+										__(
+											"No unallocated donations found for this Payment Entry."
+										)
 									);
 									return;
 								}
@@ -50,24 +52,6 @@ frappe.ui.form.on("Payment Entry", {
 												filters: [["name", "in", donationOptions]],
 											}),
 										},
-										{
-											label: "Allocate to Budget",
-											fieldname: "allocate_to_budget",
-											fieldtype: "Check",
-											default: 0,
-										},
-										{
-											label: "Budget",
-											fieldname: "budget",
-											fieldtype: "Link",
-											options: "Budget",
-											depends_on: "eval:doc.allocate_to_budget == 1",
-											mandatory_depends_on:
-												"eval:doc.allocate_to_budget == 1",
-											get_query: () => ({
-												query: "frappe_npo.beneficiaries.doctype.donation_allocation.donation_allocation.get_available_budgets",
-											}),
-										},
 									],
 									primary_action_label: "Allocate",
 									primary_action: function (values) {
@@ -76,16 +60,6 @@ frappe.ui.form.on("Payment Entry", {
 											total_amount:
 												donationMap[values.donation]?.remaining_amount,
 										};
-
-										const temp_data = {
-											budget: values.budget,
-											payment_entry: frm.doc.name,
-										};
-
-										localStorage.setItem(
-											"donation_allocation_temp",
-											JSON.stringify(temp_data),
-										);
 
 										frappe.new_doc("Donation Allocation");
 										dialog.hide();
@@ -123,7 +97,7 @@ frappe.ui.form.on("Payment Entry", {
 
 function add_payment_verification_button(frm) {
 	frm.add_custom_button(
-		"Verification Requests",
+		__("Verification Requests"),
 		() => {
 			frappe.call({
 				method: "frappe_npo.overrides.payment_entry.make_payment_verification_requests",
@@ -142,7 +116,7 @@ function add_payment_verification_button(frm) {
 				},
 			});
 		},
-		"Create",
+		"Create"
 	);
 }
 

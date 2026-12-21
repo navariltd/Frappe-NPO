@@ -335,20 +335,9 @@
    "link_type": "Report",
    "show_arrow": 0,
    "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "indent": 0,
-   "keep_closed": 0,
-   "label": "Donation Budget Allocation",
-   "link_to": "Donation Budget Allocation Report",
-   "link_type": "Report",
-   "show_arrow": 0,
-   "type": "Link"
   }
  ],
- "modified": "2026-03-12 10:08:07.252009",
+ "modified": "2026-12-21 17:29:16.585224",
  "modified_by": "Administrator",
  "module": "Non Profit",
  "name": "Frappe NPO",
