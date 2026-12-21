@@ -17,8 +17,7 @@ keep those three answers honest.
 - Collect donations into **funding pools** and spend from the pool rather than from a
   single gift — useful for matched funding and campaign buckets.
 - Accept donations online through Razorpay, with the receipt created automatically.
-- Report on donations, on the payments behind them, on allocation, and on which budgets
-  were funded by donations.
+- Report on donations, on the payments behind them, and on allocation.
 
 ## 3.2 Pledges versus money received
 
@@ -51,8 +50,6 @@ Allocation is what turns "we received 5 lakh" into "we received 5 lakh and 3 lak
   over-spending mistakes.
 - Allocation rows point at the source payment entry where relevant, so every rupee in a
   programme report traces back to a donor and a bank transaction.
-- The allocation form also offers a **Budget** shortcut: pick a budget and the app fills
-  in what remains available, so you allocate against real headroom.
 
 ## 3.4 Funding pools
 
@@ -84,7 +81,6 @@ For donors who need a tax receipt:
 | **Donation Payments**          | Which individual payments make up that total — reconcile this with the bank. |
 | **Donor Contribution**         | Where each donor's money actually went, by recipient and project.            |
 | **Donation Allocation**        | What is allocated, to whom, and how much is still sitting unallocated.       |
-| **Donation Budget Allocation** | How much of each budget was funded by donations.                             |
 
 Start with **Donation Allocations** at month end: any donation with a balance still
 unallocated is either unrestricted money you have not yet programmed, or a gap in your

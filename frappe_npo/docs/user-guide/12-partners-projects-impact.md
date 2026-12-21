@@ -47,8 +47,7 @@ The financial scaffolding is standard accounting, extended with beneficiary awar
   cost per project is a given rather than a spreadsheet exercise.
 - **Cost centre / programme** — which department or programme bears the cost; beneficiaries
   carry a programme, which becomes the accounting dimension.
-- **Budget** — what you may spend. Donations can be allocated into a budget, and the
-  donation budget report shows how much of each budget came from donors.
+- **Budget** — what you may spend.
 - **Project level** — a simple grading (state, district, community) so large programmes can
   be rolled up.
 - **Agent projects** — with the setting on, every field agent gets a project from a
