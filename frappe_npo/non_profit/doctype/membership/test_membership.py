@@ -94,12 +94,13 @@ def set_config(key, value):
 
 
 def make_membership(member, payload=None):
+	company = frappe.db.get_single_value("Frappe NPO Settings", "company")
 	data = {
 		"doctype": "Membership",
 		"member": member,
 		"membership_status": "Current",
 		"membership_type": "_rzpy_test_milythm",
-		"currency": "INR",
+		"currency": frappe.get_cached_value("Company", company, "default_currency"),
 		"paid": 1,
 		"from_date": nowdate(),
 		"amount": 100,
