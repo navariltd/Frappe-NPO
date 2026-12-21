@@ -38,10 +38,13 @@ def get_data(filters):
 		"Nov",
 		"Dec",
 	].index(filters.month) + 1
+	year_start_date, year_end_date = frappe.get_cached_value(
+		"Fiscal Year", filters.get("fiscal_year"), ["year_start_date", "year_end_date"]
+	)
 
 	return frappe.db.sql(
 		"""
-		select ms.membership_type,ms.name,m.name,m.member_name,m.email,ms.max_membership_date
+		select ms.membership_type,ms.name,m.name,m.member_name,m.email_id,ms.max_membership_date
 		from `tabMember` m
 		inner join (select name,membership_type,max(to_date) as max_membership_date,member
 					from `tabMembership`
@@ -49,6 +52,7 @@ def get_data(filters):
 					group by member
 					order by max_membership_date asc) ms
 		on m.name = ms.member
-		where month(max_membership_date) = %(month)s and year(max_membership_date) = %(year)s """,
-		{"month": filters.get("month"), "year": filters.get("fiscal_year")},
+		where month(max_membership_date) = %(month)s
+		and max_membership_date between %(year_start_date)s and %(year_end_date)s """,
+		{"month": filters.get("month"), "year_start_date": year_start_date, "year_end_date": year_end_date},
 	)
