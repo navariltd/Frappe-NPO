@@ -68,10 +68,14 @@ def after_install():
 
 	# Import indian district list. `statedistrict_imported` is copied from Changemakers Settings
 	# and is not a field of Frappe NPO Settings.
-	if frappe.db.sql(
-		"select 1 from `tabSingles` where doctype = 'Frappe NPO Settings'"
-		" and field = 'statedistrict_imported' and value = '1'"
-	):
+	Singles = frappe.qb.DocType("Singles")
+	if (
+		frappe.qb.from_(Singles)
+		.select(1)
+		.where(Singles.doctype == "Frappe NPO Settings")
+		.where(Singles.field == "statedistrict_imported")
+		.where(Singles.value == "1")
+	).run():
 		return
 	try:
 		scrap_and_import_india_district_list()

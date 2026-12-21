@@ -4,6 +4,7 @@ import os
 import frappe
 from frappe.installer import remove_from_installed_apps
 from frappe.model.rename_doc import rename_doc
+from frappe.query_builder.functions import IfNull
 
 APP = "frappe_npo"
 LEGACY_APPS = ("changemakers", "non_profit")
@@ -61,9 +62,12 @@ def return_core_doctypes():
 		if frappe.db.exists("DocType", doctype):
 			frappe.db.set_value("DocType", doctype, "module", module, update_modified=False)
 	if frappe.db.has_column("Designation", "designation_name"):
-		frappe.db.sql(
-			"update `tabDesignation` set designation_name = name where ifnull(designation_name, '') = ''"
-		)
+		Designation = frappe.qb.DocType("Designation")
+		(
+			frappe.qb.update(Designation)
+			.set(Designation.designation_name, Designation.name)
+			.where(IfNull(Designation.designation_name, "") == "")
+		).run()
 
 
 def rename_doctypes():
@@ -80,20 +84,29 @@ def rename_doctypes():
 
 def copy_settings():
 	# tabSingles has no `creation` column for frappe.get_all to order by.
-	existing = {
-		field
-		for (field,) in frappe.db.sql("select field from `tabSingles` where doctype = %s", SETTINGS_TARGET)
-	}
+	Singles = frappe.qb.DocType("Singles")
+	existing = set(
+		frappe.qb.from_(Singles)
+		.select(Singles.field)
+		.where(Singles.doctype == SETTINGS_TARGET)
+		.run(pluck=True)
+	)
 	for source in SETTINGS_SOURCES:
-		rows = frappe.db.sql("select field, value from `tabSingles` where doctype = %s", source, as_dict=True)
+		rows = (
+			frappe.qb.from_(Singles)
+			.select(Singles.field, Singles.value)
+			.where(Singles.doctype == source)
+			.run(as_dict=True)
+		)
 		for row in rows:
 			if row.field in existing:
 				continue
 			value = SETTINGS_TARGET if row.field == "name" else row.value
-			frappe.db.sql(
-				"insert into `tabSingles` (doctype, field, value) values (%s, %s, %s)",
-				(SETTINGS_TARGET, row.field, value),
-			)
+			(
+				frappe.qb.into(Singles)
+				.columns(Singles.doctype, Singles.field, Singles.value)
+				.insert(SETTINGS_TARGET, row.field, value)
+			).run()
 			existing.add(row.field)
 
 
@@ -114,12 +127,18 @@ def after_migrate():
 def repair_dangling_links():
 	"""Custom Link fields with a missing target become Data; Tables with a missing child are deleted.
 	Returns the DocTypes changed."""
-	rows = frappe.db.sql(
-		"""select cf.name, cf.dt, cf.fieldtype, cf.options, cf.module
-        from `tabCustom Field` cf left join `tabDocType` d on d.name = cf.options
-        where cf.fieldtype in ('Link', 'Table', 'Table MultiSelect') and d.name is null""",
-		as_dict=True,
-	)
+	CustomField = frappe.qb.DocType("Custom Field")
+	DocType = frappe.qb.DocType("DocType")
+	rows = (
+		frappe.qb.from_(CustomField)
+		.left_join(DocType)
+		.on(DocType.name == CustomField.options)
+		.select(
+			CustomField.name, CustomField.dt, CustomField.fieldtype, CustomField.options, CustomField.module
+		)
+		.where(CustomField.fieldtype.isin(["Link", "Table", "Table MultiSelect"]))
+		.where(DocType.name.isnull())
+	).run(as_dict=True)
 	customized = customized_doctypes()
 	changed = set()
 	for row in rows:
@@ -164,9 +183,7 @@ def relink_modules():
 		if not frappe.db.exists("Module Def", old):
 			continue
 		for doctype, fieldname in module_link_fields():
-			frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
-				f"update `tab{doctype}` set `{fieldname}` = %s where `{fieldname}` = %s",
-				(new, old),
-			)
+			table = frappe.qb.DocType(doctype)
+			frappe.qb.update(table).set(table[fieldname], new).where(table[fieldname] == old).run()
 		frappe.db.set_value("Module Def", old, "app_name", APP)
 	frappe.clear_cache()
