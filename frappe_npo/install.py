@@ -8,6 +8,49 @@ from .beneficiaries.patches.set_default_beneficiary_status import (
 )
 from .setup import setup_non_profit
 
+# Fields whose target DocType comes from another app (Marley Healthcare, Education).
+OPTIONAL_LINK_FIELDS = {
+	"Medical Case Sheet": [
+		{
+			"fieldname": "medical_officer",
+			"fieldtype": "Link",
+			"label": "Medical Officer",
+			"options": "Healthcare Practitioner",
+			"insert_after": "beneficiary",
+		},
+		{
+			"fieldname": "symptoms",
+			"fieldtype": "Table MultiSelect",
+			"label": "Symptoms",
+			"options": "Patient Encounter Symptom",
+			"insert_after": "section_break_aaos",
+		},
+		{
+			"fieldname": "diagnosis",
+			"fieldtype": "Table MultiSelect",
+			"label": "Diagnosis",
+			"options": "Patient Encounter Diagnosis",
+			"insert_after": "column_break_ugpl",
+		},
+		{
+			"fieldname": "drug_prescription",
+			"fieldtype": "Table",
+			"label": "Drug Prescription",
+			"options": "Drug Prescription",
+			"insert_after": "medications_section",
+		},
+	],
+	"Case": [
+		{
+			"fieldname": "program",
+			"fieldtype": "Link",
+			"label": "Program",
+			"options": "Program",
+			"insert_after": "project",
+		}
+	],
+}
+
 
 def after_install():
 	# Change password reset link expiry to 1 day
@@ -20,6 +63,8 @@ def after_install():
 		frappe.db.commit()
 	except Exception:
 		frappe.errprint("Beneficiary Status Creation Failed")
+
+	setup_optional_link_fields()
 
 	# Import indian district list. `statedistrict_imported` is copied from Changemakers Settings
 	# and is not a field of Frappe NPO Settings.
@@ -41,6 +86,8 @@ def is_app_installed(app_name: str) -> bool:
 
 
 def after_migrate():
+	setup_optional_link_fields()
+
 	if is_app_installed("education"):
 		custom_fields = {
 			"Student": [
@@ -201,3 +248,32 @@ def after_migrate():
 				field["module"] = "Education"
 
 		create_custom_fields(custom_fields, update=True)
+
+
+def after_app_install(app_name):
+	"""Another app may bring the target DocTypes of the optional fields."""
+	setup_optional_link_fields()
+
+
+def setup_optional_link_fields():
+	"""Create each field while its target DocType exists. Without the target, a Link that holds
+	values is kept as Data and any other field is removed. Columns and child rows are never dropped."""
+	to_create = {}
+	for doctype, fields in OPTIONAL_LINK_FIELDS.items():
+		for field in fields:
+			if frappe.db.exists("DocType", field["options"]):
+				to_create.setdefault(doctype, []).append(field)
+			elif field["fieldtype"] == "Link" and has_values(doctype, field["fieldname"]):
+				to_create.setdefault(doctype, []).append({**field, "fieldtype": "Data", "options": None})
+			elif custom_field := frappe.db.exists(
+				"Custom Field", {"dt": doctype, "fieldname": field["fieldname"]}
+			):
+				frappe.delete_doc("Custom Field", custom_field, ignore_permissions=True)
+
+	create_custom_fields(to_create, update=True)
+
+
+def has_values(doctype, fieldname):
+	if not frappe.db.has_column(doctype, fieldname):
+		return False
+	return bool(frappe.db.exists(doctype, {fieldname: ("is", "set")}))

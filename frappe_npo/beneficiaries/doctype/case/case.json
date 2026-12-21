@@ -19,7 +19,6 @@
     "priority",
     "amended_from",
     "project",
-    "program",
     "location_section",
     "is_beneficiary_in_shelter_home",
     "section_break_grcq",
@@ -500,17 +499,11 @@
       "fieldtype": "Link",
       "label": "Project",
       "options": "Project"
-    },
-    {
-      "fieldname": "program",
-      "fieldtype": "Link",
-      "label": "Program",
-      "options": "Program"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2026-02-02 09:27:23.954357",
+  "modified": "2026-12-21 17:29:16.585224",
   "modified_by": "Administrator",
   "module": "Beneficiaries",
   "name": "Case",

@@ -10,7 +10,6 @@
   "engine": "InnoDB",
   "field_order": [
     "beneficiary",
-    "medical_officer",
     "column_break_biht",
     "date",
     "type_of_visit",
@@ -18,13 +17,10 @@
     "hospitalisation_record",
     "vitals_taken",
     "section_break_aaos",
-    "symptoms",
     "additional_info",
     "column_break_ugpl",
-    "diagnosis",
     "medical_conditions",
     "medications_section",
-    "drug_prescription",
     "history_tab",
     "section_break_bedp",
     "chief_complaint",
@@ -96,31 +92,13 @@
       "fieldtype": "Section Break"
     },
     {
-      "fieldname": "symptoms",
-      "fieldtype": "Table MultiSelect",
-      "label": "Symptoms",
-      "options": "Patient Encounter Symptom"
-    },
-    {
       "fieldname": "column_break_ugpl",
       "fieldtype": "Column Break"
-    },
-    {
-      "fieldname": "diagnosis",
-      "fieldtype": "Table MultiSelect",
-      "label": "Diagnosis",
-      "options": "Patient Encounter Diagnosis"
     },
     {
       "fieldname": "medications_section",
       "fieldtype": "Section Break",
       "label": "Medications"
-    },
-    {
-      "fieldname": "drug_prescription",
-      "fieldtype": "Table",
-      "label": "Drug Prescription",
-      "options": "Drug Prescription"
     },
     {
       "fieldname": "hospitalisation_record",
@@ -157,12 +135,6 @@
       "label": "Date"
     },
     {
-      "fieldname": "medical_officer",
-      "fieldtype": "Link",
-      "label": "Medical Officer",
-      "options": "Healthcare Practitioner"
-    },
-    {
       "fieldname": "additional_info",
       "fieldtype": "Small Text",
       "label": "Additional Info"
@@ -174,7 +146,7 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-12-12 11:25:51.610691",
+  "modified": "2026-12-21 17:29:16.585224",
   "modified_by": "Administrator",
   "module": "Beneficiaries",
   "name": "Medical Case Sheet",
