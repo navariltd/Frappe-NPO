@@ -17,10 +17,6 @@ class DonationAllocation(Document):
 			total_amount += flt(item.amount)
 		self.total_amount = total_amount
 
-		if total_amount > 0:
-			for item in self.items:
-				item.percentage = flt((item.amount / total_amount) * 100, 2)
-
 		self.validate_total_against_donation()
 
 	def before_submit(self):

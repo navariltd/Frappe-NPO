@@ -74,7 +74,6 @@ frappe.query_reports["Donation Allocation"] = {
 			fieldtype: "Link",
 			options: "Project",
 		},
-		{ fieldname: "general_admin", label: __("General / Admin"), fieldtype: "Data" },
 		{
 			fieldname: "show_total_pledged",
 			label: __("Show Pledged Amount"),

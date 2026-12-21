@@ -4,6 +4,15 @@
 from collections import defaultdict
 
 import frappe
+from frappe.utils import flt
+
+RECIPIENT_FILTERS = {
+	"Beneficiary": "beneficiary",
+	"Student": "student",
+	"Learning Centre": "learning_centre",
+	"Budget": "budget",
+	"Employee": "employee",
+}
 
 
 def execute(filters=None):
@@ -88,7 +97,6 @@ class DonationDistributionReport:
 				"options": "recipient_type",
 				"width": 150,
 			},
-			{"label": "General/ Admin", "fieldname": "general_admin", "fieldtype": "Data", "width": 150},
 			{
 				"label": "Project",
 				"fieldname": "project",
@@ -103,76 +111,66 @@ class DonationDistributionReport:
 
 	def get_data(self):
 		filters = self.filters
-		frappe_filters = {}
-		item_filters = {}
+		allocation_filters = {}
 
-		if filters.get("from_date"):
-			frappe_filters["date"] = [">=", filters.get("from_date")]
-		if filters.get("to_date"):
-			frappe_filters.setdefault("date", []).extend(["<=", filters.get("to_date")])
+		if filters.get("from_date") and filters.get("to_date"):
+			allocation_filters["from_date"] = ["between", [filters.from_date, filters.to_date]]
+		elif filters.get("from_date"):
+			allocation_filters["from_date"] = [">=", filters.from_date]
+		elif filters.get("to_date"):
+			allocation_filters["from_date"] = ["<=", filters.to_date]
 		if filters.get("donation"):
-			frappe_filters["donation"] = filters.get("donation")
+			allocation_filters["donation"] = filters.donation
 		if filters.get("donor"):
-			frappe_filters["donor"] = filters.get("donor")
-
+			allocation_filters["donor"] = filters.donor
 		if filters.get("recipient_type"):
-			item_filters["recipient_type"] = filters["recipient_type"]
-
-			recipient_type = filters["recipient_type"]
-			recipient_field_map = {
-				"Beneficiary": "beneficiary",
-				"Student": "student",
-				"Learning Centre": "learning_centre",
-				"Budget": "budget",
-				"Employee": "employee",
-			}
-
-			specific_fieldname = recipient_field_map.get(recipient_type)
-			if specific_fieldname:
-				recipient_value = filters.get(specific_fieldname)
-				if recipient_value:
-					item_filters["recipient"] = recipient_value
-
-		if filters.get("general_admin"):
-			item_filters["general_admin"] = ["like", f"%{filters['general_admin']}%"]
-
-		if filters.get("project"):
-			item_filters["project"] = filters["project"]
-
-		if isinstance(frappe_filters.get("date"), list) and len(frappe_filters["date"]) > 2:
-			dates = frappe_filters.pop("date")[1::2]
-			frappe_filters["date"] = ["between", dates]
+			allocation_filters["recipient_type"] = filters.recipient_type
+			recipient_filter = RECIPIENT_FILTERS.get(filters.recipient_type)
+			if recipient_filter and filters.get(recipient_filter):
+				allocation_filters["recipient"] = filters.get(recipient_filter)
 
 		distributions = frappe.get_all(
 			"Donation Allocation",
-			filters=frappe_filters,
-			fields=["name", "donation", "donor", "date as distribution_date", "total_amount", "remarks"],
-			order_by="donation, date ASC",
+			filters=allocation_filters,
+			fields=[
+				"name",
+				"donation",
+				"donor",
+				"from_date as distribution_date",
+				"total_amount",
+				"remarks",
+				"recipient_type",
+				"recipient",
+				"project",
+				"cost_center",
+			],
+			order_by="donation asc, from_date asc",
 		)
 
 		if not distributions:
 			return []
 
-		distribution_names = [d.name for d in distributions]
-		item_filters["parent"] = ["in", distribution_names]
-
+		distribution_map = {d.name: d for d in distributions}
 		items = frappe.get_all(
-			"Donation Allocation Item",
-			filters=item_filters,
-			fields=[
-				"parent",
-				"amount",
-				"percentage",
-				"recipient_type",
-				"recipient",
-				"project",
-				"general_admin",
-			],
-			order_by="parent, idx",
+			"Disbursement Order Item",
+			filters={"parenttype": "Donation Allocation", "parent": ["in", list(distribution_map)]},
+			fields=["parent", "amount", "project", "cost_center"],
+			order_by="parent asc, idx asc",
 		)
 
+		# Recipient is set on the allocation; project and cost center fall back to it.
 		items_by_distribution = {}
 		for item in items:
+			dist = distribution_map[item.parent]
+			item.project = item.project or dist.project
+			item.cost_center = item.cost_center or dist.cost_center
+			if filters.get("project") and item.project != filters.project:
+				continue
+			if filters.get("cost_center") and item.cost_center != filters.cost_center:
+				continue
+			item.recipient_type = dist.recipient_type
+			item.recipient = dist.recipient
+			item.percentage = flt(item.amount) / flt(dist.total_amount) * 100 if flt(dist.total_amount) else 0
 			items_by_distribution.setdefault(item.parent, []).append(item)
 
 		distributions = [d for d in distributions if d.name in items_by_distribution]
@@ -249,7 +247,6 @@ class DonationDistributionReport:
 							"recipient_type": first_item.recipient_type,
 							"recipient": first_item.recipient,
 							"project": first_item.project,
-							"general_admin": first_item.general_admin,
 						}
 					)
 
@@ -274,7 +271,6 @@ class DonationDistributionReport:
 						"project": item.project,
 						"remarks": "",
 						"indent": 1,
-						"general_admin": item.general_admin,
 					}
 				)
 
@@ -303,7 +299,6 @@ class DonationDistributionReport:
 					"recipient_type": first_item.recipient_type,
 					"recipient": first_item.recipient,
 					"project": first_item.project,
-					"general_admin": first_item.general_admin,
 				}
 
 				data.append(dist_row)
@@ -327,7 +322,6 @@ class DonationDistributionReport:
 							"project": item.project,
 							"remarks": "",
 							"indent": 2,
-							"general_admin": item.general_admin,
 						}
 					)
 
