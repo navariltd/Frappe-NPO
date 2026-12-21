@@ -4,6 +4,8 @@
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Extract, Max
+from pypika.enums import DatePart
 
 
 def execute(filters=None):
@@ -42,17 +44,28 @@ def get_data(filters):
 		"Fiscal Year", filters.get("fiscal_year"), ["year_start_date", "year_end_date"]
 	)
 
-	return frappe.db.sql(
-		"""
-		select ms.membership_type,ms.name,m.name,m.member_name,m.email_id,ms.max_membership_date
-		from `tabMember` m
-		inner join (select name,membership_type,max(to_date) as max_membership_date,member
-					from `tabMembership`
-					where paid = 1
-					group by member
-					order by max_membership_date asc) ms
-		on m.name = ms.member
-		where month(max_membership_date) = %(month)s
-		and max_membership_date between %(year_start_date)s and %(year_end_date)s """,
-		{"month": filters.get("month"), "year_start_date": year_start_date, "year_end_date": year_end_date},
+	Member = frappe.qb.DocType("Member")
+	Membership = frappe.qb.DocType("Membership")
+	max_membership_date = Max(Membership.to_date).as_("max_membership_date")
+	latest = (
+		frappe.qb.from_(Membership)
+		.select(Membership.name, Membership.membership_type, max_membership_date, Membership.member)
+		.where(Membership.paid == 1)
+		.groupby(Membership.member)
+		.orderby(max_membership_date)
 	)
+	return (
+		frappe.qb.from_(Member)
+		.inner_join(latest)
+		.on(Member.name == latest.member)
+		.select(
+			latest.membership_type,
+			latest.name,
+			Member.name,
+			Member.member_name,
+			Member.email_id,
+			latest.max_membership_date,
+		)
+		.where(Extract(DatePart.month, latest.max_membership_date) == filters.get("month"))
+		.where(latest.max_membership_date[year_start_date:year_end_date])
+	).run()
