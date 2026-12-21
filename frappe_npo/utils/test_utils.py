@@ -25,8 +25,8 @@ class TestChangemakersUtils(FrappeTestCase):
 		self.assertFalse(is_valid_indian_phone_number("+986745363735"))
 
 	def test_doctype_title_field_util(self):
-		self.assertEqual(get_doctype_title_field("Beneficiary"), "first_name")
-		self.assertEqual(get_doctype_title_field("Blog Post"), "title")
+		self.assertEqual(get_doctype_title_field("Beneficiary"), "full_name")
+		self.assertEqual(get_doctype_title_field("Page"), "title")
 
 	def test_geolocation_to_coordinates(self):
 		coordinates = get_coordinates_from_geolocation_string(
