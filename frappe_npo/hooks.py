@@ -295,7 +295,7 @@ global_search_doctypes = {
 	]
 }
 
-standard_portal_menu_items = [
+standard_portal_menu_items = [  # nosemgrep: frappe-breaks-multitenancy
 	{
 		"title": _("Certification"),
 		"route": "/certification",
