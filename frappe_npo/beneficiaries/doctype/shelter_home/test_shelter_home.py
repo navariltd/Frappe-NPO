@@ -11,7 +11,13 @@ class TestShelterHome(FrappeTestCase):
 		test_s = frappe.get_doc(doctype="State", name="shelter_test_state").insert()
 		test_d = frappe.get_doc(doctype="District", name="shelter_test_district", state=test_s.name).insert()
 		test_z = frappe.get_doc(doctype="Zone", name="shelter_test_zone", district=test_d.name).insert()
-		frappe.get_doc(doctype="Ward", name="shelter_test_ward", zone=test_z.name).insert()
+		test_c = frappe.get_doc(doctype="County", county_name="shelter_test_county", country="Kenya").insert()
+		test_sc = frappe.get_doc(
+			doctype="Sub County", sub_county_name="shelter_test_sub_county", county=test_c.name
+		).insert()
+		frappe.get_doc(
+			doctype="Ward", name="shelter_test_ward", zone=test_z.name, sub_county=test_sc.name
+		).insert()
 
 	def test_vacant_beds_less_than_capacity(self):
 		# create test records
